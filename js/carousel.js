@@ -5,6 +5,7 @@ let animating = false;
 let expanded = false;
 
 export function initCarousel() {
+    setupLanguages();
     setupCarousel();
 
     document.addEventListener('projectsFiltered', () => {
@@ -172,7 +173,9 @@ function applyStyling() {
             allProjects.forEach(p => p.classList.remove("disable-hover"));
             centerProject.removeEventListener("transitionend", onTransitionEnd);
         }, 10);
-    } else {
+    } 
+    
+    else {
         animating = false; // fallback for no projects
     }
 
@@ -217,5 +220,36 @@ function applyStyling() {
             project.style.setProperty("--x", `${x}px`);
             project.classList.add("position-far");
         }
+    });
+}
+
+function setupLanguages() {
+    document.querySelectorAll(".project").forEach(project => {
+        const languages = project.dataset.languages;
+
+        if (!languages) {
+            return;
+        }
+
+        const languageContainer = document.createElement("div");
+        languageContainer.classList.add("project-languages");
+
+        languages.split(" ").forEach(language => {
+            const tab = document.createElement("span");
+            tab.classList.add("language-tab");
+
+            const displayName = {
+                "js": "JavaScript",
+                "js(p5js)": "p5.js",
+                "html": "HTML",
+                "css": "CSS"
+            };
+
+            tab.textContent = displayName[language] || language;
+
+            languageContainer.appendChild(tab);
+        });
+
+        project.querySelector(".project-info").querySelector(".project-description").before(languageContainer);
     });
 }
